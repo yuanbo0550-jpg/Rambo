@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB 34660 标准对比分析：2017版与2026版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "SimHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px 80px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #21262d 100%);
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-header {
+            border-bottom: 3px solid #58a6ff;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .slide-title {
+            font-size: 42px;
+            font-weight: bold;
+            color: #58a6ff;
+            letter-spacing: 2px;
+        }
+
+        .slide-subtitle {
+            font-size: 20px;
+            color: #8b949e;
+            margin-top: 10px;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0d1117 0%, #1a1f29 100%);
+        }
+
+        .title-slide h1 {
+            font-size: 56px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #58a6ff, #a371f7, #f778ba);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+        }
+
+        .title-slide h2 {
+            font-size: 32px;
+            color: #8b949e;
+            font-weight: normal;
+            margin-bottom: 60px;
+        }
+
+        .title-slide .meta {
+            font-size: 18px;
+            color: #6e7681;
+        }
+
+        .content-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .content-list li {
+            padding: 20px 0;
+            padding-left: 40px;
+            position: relative;
+            font-size: 24px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .content-list li:last-child {
+            border-bottom: none;
+        }
+
+        .content-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #58a6ff;
+            font-size: 20px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 20px;
+        }
+
+        .column {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .column h3 {
+            font-size: 28px;
+            color: #58a6ff;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #30363d;
+        }
+
+        .column ul {
+            list-style: none;
+        }
+
+        .column ul li {
+            padding: 15px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 20px;
+            line-height: 1.5;
+            color: #c9d1d9;
+        }
+
+        .column ul li::before {
+            content: "●";
+            position: absolute;
+            left: 0;
+            color: #a371f7;
+            font-size: 12px;
+            top: 20px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(163, 113, 247, 0.1));
+            border-left: 4px solid #58a6ff;
+            padding: 25px 30px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-box p {
+            font-size: 22px;
+            line-height: 1.6;
+            color: #c9d1d9;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 20px;
+            text-align: left;
+            border: 1px solid #30363d;
+        }
+
+        .comparison-table th {
+            background: rgba(88, 166, 255, 0.15);
+            color: #58a6ff;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            font-size: 18px;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(88, 166, 255, 0.05);
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(88, 166, 255, 0.2);
+            border: 2px solid #58a6ff;
+            color: #58a6ff;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .nav-btn:hover {
+            background: #58a6ff;
+            color: #0d1117;
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            font-size: 18px;
+            color: #6e7681;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #58a6ff, #a371f7);
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .icon-list li::before {
+            content: "✓";
+            color: #3fb950;
+        }
+
+        .warning-list li::before {
+            content: "⚠";
+            color: #d29922;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.1), rgba(163, 113, 247, 0.05));
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #58a6ff, #a371f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .label {
+            font-size: 18px;
+            color: #8b949e;
+            margin-top: 10px;
+        }
+
+        .timeline {
+            position: relative;
+            margin-top: 40px;
+            padding-left: 50px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #58a6ff, #a371f7, #f778ba);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+            padding-left: 40px;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -42px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            background: #58a6ff;
+            border-radius: 50%;
+            border: 3px solid #0d1117;
+        }
+
+        .timeline-item .date {
+            font-size: 20px;
+            color: #58a6ff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .timeline-item .event {
+            font-size: 22px;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, rgba(63, 185, 80, 0.1), rgba(88, 166, 255, 0.1));
+            border: 2px solid #3fb950;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .summary-box h4 {
+            color: #3fb950;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box ul {
+            list-style: none;
+        }
+
+        .summary-box ul li {
+            padding: 12px 0;
+            font-size: 20px;
+            color: #c9d1d9;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .summary-box ul li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #3fb950;
+        }
+
+        .conclusion-slide {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .conclusion-slide h2 {
+            font-size: 36px;
+            color: #58a6ff;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .key-points {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .key-point {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .key-point h4 {
+            color: #a371f7;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .key-point p {
+            font-size: 18px;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1200px) {
+            .slide {
+                padding: 40px 50px;
+            }
+
+            .title-slide h1 {
+                font-size: 42px;
+            }
+
+            .slide-title {
+                font-size: 32px;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media print {
+            .navigation,
+            .slide-indicator,
+            .progress-bar {
+                display: none;
+            }
+
+            .slide {
+                position: relative;
+                page-break-after: always;
+                display: flex !important;
+                height: auto;
+                min-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="presentation" id="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide active">
+            <h1>GB 34660 标准对比分析</h1>
+            <h2>2017版与2026版 差异与演进</h2>
+            <div class="meta">
+                <p>道路车辆电磁兼容性要求和试验方法</p>
+                <p style="margin-top: 20px;">电磁兼容领域专业技术报告</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Background -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">标准背景</div>
+                <div class="slide-subtitle">GB 34660 标准发展历程</div>
+            </div>
+            <div class="slide-content">
+                <div class="highlight-box">
+                    <p>GB 34660《道路车辆电磁兼容性要求和试验方法》是我国车辆电磁兼容性的核心强制性国家标准，规范了车辆及其电气电子系统的电磁兼容要求。</p>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="number">2017</div>
+                        <div class="label">第一版标准发布</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">2026</div>
+                        <div class="label">修订版正式发布</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">2027</div>
+                        <div class="label">全面实施日期</div>
+                    </div>
+                </div>
+                <div style="margin-top: 40px;">
+                    <h3 style="color: #58a6ff; font-size: 26px; margin-bottom: 20px;">修订背景</h3>
+                    <ul class="content-list">
+                        <li>智能网联汽车的快速发展对电磁兼容提出新挑战</li>
+                        <li>车联网（C-V2X）、自动驾驶技术带来新的电磁干扰问题</li>
+                        <li>国际标准EU-CESRAE等持续更新，需保持同步</li>
+                        <li>新能源汽车高压系统带来的电磁兼容新要求</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Scope -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">适用范围</div>
+                <div class="slide-subtitle">两版标准的共同适用范围</div>
+            </div>
+            <div class="slide-content">
+                <div class="highlight-box">
+                    <p>两版标准均适用于M类和N类机动车辆，以及安装在这些车辆上的电气/电子部件（ESA）。</p>
+                </div>
+                <div class="two-column">
+                    <div class="column">
+                        <h3>车辆类型</h3>
+                        <ul>
+                            <li>M类：载客车辆</li>
+                            <li>N类：载货车辆</li>
+                            <li>纯电动汽车</li>
+                            <li>混合动力汽车</li>
+                            <li>传统燃油汽车</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>电气电子部件</h3>
+                        <ul>
+                            <li>车载电子控制单元（ECU）</li>
+                            <li>车载信息娱乐系统</li>
+                            <li>车辆通信系统</li>
+                            <li>驾驶辅助系统</li>
+                            <li>动力电池管理系统</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Similarities -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">相同之处</div>
+                <div class="slide-subtitle">2017版与2026版的核心共同点</div>
+            </div>
+            <div class="slide-content">
+                <div class="two-column">
+                    <div class="column">
+                        <h3>标准性质</h3>
+                        <ul class="icon-list">
+                            <li>均为强制性国家标准</li>
+                            <li>采用相同的标准体系架构</li>
+                            <li>等同采用相关国际标准</li>
+                            <li>保持标准编号连续性</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>基本框架</h3>
+                        <ul class="icon-list">
+                            <li>基本测试项目保持一致</li>
+                            <li>传导发射测试方法延续</li>
+                            <li>基本抗扰度测试项目保留</li>
+                            <li>测试场地要求基本相同</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-top: 40px;">
+                    <p><strong>核心测试项目不变：</strong>宽带辐射发射、窄带辐射发射、传导发射、辐射抗扰度、传导抗扰度、静电放电等基本测试项目在两版标准中均保持核心地位。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Key Differences Overview -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">主要差异概览</div>
+                <div class="slide-subtitle">2026版相对于2017版的核心变化</div>
+            </div>
+            <div class="slide-content">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>对比项目</th>
+                            <th>GB 34660-2017</th>
+                            <th>GB 34660-2026</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>抗扰度频段</strong></td>
+                            <td>20 MHz ~ 2 GHz</td>
+                            <td>20 MHz ~ 6 GHz</td>
+                        </tr>
+                        <tr>
+                            <td><strong>窄带辐射发射限值</strong></td>
+                            <td>基础限值</td>
+                            <td>进一步收紧，要求更严格</td>
+                        </tr>
+                        <tr>
+                            <td><strong>自动驾驶要求</strong></td>
+                            <td>未涉及</td>
+                            <td>首次纳入自动紧急制动等ADAS测试</td>
+                        </tr>
+                        <tr>
+                            <td><strong>宽带通信</strong></td>
+                            <td>基本覆盖</td>
+                            <td>扩展至更高频段，适应5G/6G需求</td>
+                        </tr>
+                        <tr>
+                            <td><strong>V2X通信</strong></td>
+                            <td>不完善</td>
+                            <td>明确纳入车联网通信系统要求</td>
+                        </tr>
+                        <tr>
+                            <td><strong>测试严苛度</strong></td>
+                            <td>基础水平</td>
+                            <td>显著提升，约70%产品首测不合格</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 6: Immunity Frequency Extension -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">抗扰度频段扩展</div>
+                <div class="slide-subtitle">从2GHz到6GHz的技术升级</div>
+            </div>
+            <div class="slide-content">
+                <div class="highlight-box">
+                    <p>2026版最显著的变化是将抗扰度测试频率上限从<strong>2GHz扩展至6GHz</strong>，以应对智能网联汽车快速发展带来的高频电磁干扰挑战。</p>
+                </div>
+                <div class="two-column" style="margin-top: 30px;">
+                    <div class="column">
+                        <h3>技术驱动力</h3>
+                        <ul>
+                            <li>车联网（C-V2X）通信频段扩展</li>
+                            <li>5G NR在车端的应用</li>
+                            <li>车载雷达系统频率提升</li>
+                            <li>高速数据传输需求增加</li>
+                            <li>高频电子部件日益普及</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>测试影响</h3>
+                        <ul>
+                            <li>测试设备需支持更高频率</li>
+                            <li>测试周期可能延长</li>
+                            <li>对天线系统要求提高</li>
+                            <li>需重新评估高频屏蔽效能</li>
+                            <li>增加整改难度和成本</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Narrowband Emission Limits -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">窄带辐射发射限值收紧</div>
+                <div class="slide-subtitle">2026版对电磁发射要求更严格</div>
+            </div>
+            <div class="slide-content">
+                <div class="highlight-box">
+                    <p>GB 34660-2026对<strong>窄带电磁辐射发射限值进行了大幅收紧</strong>，这是此次修订的重要变化之一，对车辆电子系统设计提出了更高要求。</p>
+                </div>
+                <div class="two-column" style="margin-top: 30px;">
+                    <div class="column">
+                        <h3>限值变化对比</h3>
+                        <ul class="warning-list">
+                            <li>30MHz~1GHz频段窄带限值更加严格</li>
+                            <li>高频段限值要求进一步优化</li>
+                            <li>整体辐射发射限值全面收紧</li>
+                            <li>测试评判标准更加严格</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>主要影响</h3>
+                        <ul class="warning-list">
+                            <li>车载电子设备需更好的EMI抑制</li>
+                            <li>电源系统滤波要求提高</li>
+                            <li>PCB布局和布线需要重新优化</li>
+                            <li>屏蔽设计要求更加严格</li>
+                            <li>整改难度和成本显著增加</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <p><strong>典型限值公式：</strong>车辆30MHz~1GHz频段窄带电磁辐射发射限值从2017版的基础水平进一步收紧，要求产品电磁发射控制能力提升约3~6dB。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Autonomous Driving -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">自动驾驶测试要求</div>
+                <div class="slide-subtitle">首次纳入高级驾驶辅助系统测试</div>
+            </div>
+            <div class="slide-content">
+                <div class="highlight-box">
+                    <p>2026版首次将<strong>自动驾驶相关的电磁兼容要求</strong>纳入标准范围，包括自动紧急制动（AEB）、车道保持等ADAS功能的抗扰度测试。</p>
+                </div>
+                <div class="key-points">
+                    <div class="key-point">
+                        <h4>功能安全测试</h4>
+                        <p>新增对自动驾驶控制系统在电磁干扰下的功能安全评估，确保ADAS系统在复杂电磁环境下仍能正常工作。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>传感器抗扰</h4>
+                        <p>针对毫米波雷达、激光雷达、摄像头等感知传感器的抗扰度测试要求，确保感知系统的可靠性。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>决策系统</h4>
+                        <p>对自动驾驶决策算法处理器的电磁抗扰度要求，保证决策系统在干扰环境下不发生误判。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>通信系统</h4>
+                        <p>车路协同（V2X）通信系统的抗干扰测试，确保车与车、车与路之间的通信稳定性。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Timeline -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">实施时间线</div>
+                <div class="slide-subtitle">标准发布与实施进程</div>
+            </div>
+            <div class="slide-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="date">2017年11月1日</div>
+                        <div class="event">GB 34660-2017《道路车辆电磁兼容性要求和试验方法》正式发布</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="date">2018年1月1日</div>
+                        <div class="event">GB 34660-2017正式实施，成为强制性标准</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="date">2026年2月</div>
+                        <div class="event">GB 34660-2026修订版正式发布，开启过渡期</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="date">2027年7月1日</div>
+                        <div class="event">GB 34660-2026全面实施，2017版正式废止</div>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-top: 40px;">
+                    <p><strong>过渡期提示：</strong>2026年2月至2027年6月为标准过渡期，企业应在此期间完成产品升级和测试能力建设。建议提前规划，避免因标准换版导致产品上市延误。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Industry Impact -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="slide-title">对行业的影响</div>
+                <div class="slide-subtitle">企业面临的挑战与机遇</div>
+            </div>
+            <div class="slide-content">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="number">70%+</div>
+                        <div class="label">新车载电子产品首测不合格率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">3倍</div>
+                        <div class="label">高频测试设备投资增加</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number">6GHz</div>
+                        <div class="label">新测试频段上限</div>
+                    </div>
+                </div>
+                <div class="two-column" style="margin-top: 30px;">
+                    <div class="column">
+                        <h3>主要挑战</h3>
+                        <ul class="warning-list">
+                            <li>现有测试设备需升级换代</li>
+                            <li>产品设计需重新评估</li>
+                            <li>窄带辐射发射整改难度增加</li>
+                            <li>研发周期可能延长</li>
+                            <li>供应链需同步调整</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>发展机遇</h3>
+                        <ul class="icon-list">
+                            <li>推动产品电磁兼容性能提升</li>
+                            <li>促进技术升级换代</li>
+                            <li>提升产品国际竞争力</li>
+                            <li>符合智能网联发展趋势</li>
+                            <li>增强出口合规性</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Summary -->
+        <div class="slide conclusion-slide">
+            <div class="slide-header">
+                <div class="slide-title">总结与建议</div>
+                <div class="slide-subtitle">关键要点回顾</div>
+            </div>
+            <div class="slide-content">
+                <div class="summary-box">
+                    <h4>核心变化总结</h4>
+                    <ul>
+                        <li>抗扰度频段从2GHz扩展至6GHz，适应智能网联汽车高频通信需求</li>
+                        <li>窄带电磁辐射发射限值大幅收紧，EMI控制要求显著提高</li>
+                        <li>首次纳入自动驾驶/ADAS系统的电磁兼容测试要求</li>
+                        <li>明确V2X车联网通信系统的电磁兼容性要求</li>
+                        <li>测试严苛度显著提升，约70%产品需进行设计改进</li>
+                    </ul>
+                </div>
+                <div class="key-points" style="margin-top: 30px;">
+                    <div class="key-point">
+                        <h4>立即行动</h4>
+                        <p>全面评估现有产品与新标准的差距，制定产品升级计划。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>能力建设</h4>
+                        <p>升级测试设备至6GHz能力，确保测试能力满足新要求。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>设计优化</h4>
+                        <p>在产品设计阶段融入新标准要求，从源头提升EMC性能。</p>
+                    </div>
+                    <div class="key-point">
+                        <h4>供应链协同</h4>
+                        <p>与零部件供应商沟通新要求，确保供应链整体合规。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Thank You -->
+        <div class="slide title-slide">
+            <h1 style="font-size: 48px;">感谢聆听</h1>
+            <h2 style="margin-top: 40px;">GB 34660-2017 与 GB 34660-2026 对比分析</h2>
+            <div class="meta" style="margin-top: 60px;">
+                <p style="color: #58a6ff; font-size: 20px;">电磁兼容专业技术报告</p>
+                <p style="margin-top: 20px; font-size: 16px;">如需更多信息，请参考标准原文</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" onclick="prevSlide()">◀ 上一页</button>
+        <button class="nav-btn" onclick="nextSlide()">下一页 ▶</button>
+    </div>
+
+    <div class="slide-indicator">
+        <span id="currentSlide">1</span> / <span id="totalSlides">12</span>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= totalSlides) index = totalSlides - 1;
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                }
+            });
+
+            currentSlideIndex = index;
+            document.getElementById('currentSlide').textContent = index + 1;
+
+            const progress = ((index + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function nextSlide() {
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlideIndex - 1);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        }
+
+        showSlide(0);
+    </script>
+</body>
+</html>

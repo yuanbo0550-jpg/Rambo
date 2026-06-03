@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple Clock</title>
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.55);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: rgba(0, 0, 0, 0.4);
+      --accent: #ff9f0a;
+      --accent-soft: rgba(255, 159, 10, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+        "Helvetica Neue", "PingFang SC", sans-serif;
+      background: #000000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    /* ===== 动态渐变背景 ===== */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 80% 60% at 50% 40%,
+        rgba(30, 30, 35, 1) 0%,
+        rgba(10, 10, 15, 1) 50%,
+        rgba(0, 0, 0, 1) 100%
+      );
+      transition: background 2s ease;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.15;
+      transition: all 3s ease;
+    }
+
+    .bg-orb.orb1 {
+      width: 500px;
+      height: 500px;
+      background: #ff9f0a;
+      top: -150px;
+      right: -100px;
+    }
+
+    .bg-orb.orb2 {
+      width: 400px;
+      height: 400px;
+      background: #0a84ff;
+      bottom: -120px;
+      left: -80px;
+    }
+
+    .bg-orb.orb3 {
+      width: 300px;
+      height: 300px;
+      background: #30d158;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.06;
+    }
+
+    /* 根据时间段微调氛围色 */
+    body.morning .bg-orb.orb1 { opacity: 0.2; background: #ff9f0a; }
+    body.morning .bg-orb.orb2 { opacity: 0.12; background: #ff9f0a; }
+    body.afternoon .bg-orb.orb1 { opacity: 0.15; background: #0a84ff; }
+    body.afternoon .bg-orb.orb2 { opacity: 0.18; background: #5e5ce6; }
+    body.evening .bg-orb.orb1 { opacity: 0.18; background: #ff375f; }
+    body.evening .bg-orb.orb2 { opacity: 0.15; background: #ff9f0a; }
+    body.night .bg-orb.orb1 { opacity: 0.1; background: #5e5ce6; }
+    body.night .bg-orb.orb2 { opacity: 0.08; background: #0a84ff; }
+
+    /* ===== 主容器 ===== */
+    .clock-wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* ===== 毛玻璃时钟卡片 ===== */
+    .clock-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(60px) saturate(180%);
+      -webkit-backdrop-filter: blur(60px) saturate(180%);
+      border-radius: 40px;
+      padding: 56px 72px 48px;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 0 0 0.5px var(--glass-border);
+      animation: cardIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: box-shadow 0.5s ease;
+      min-width: 420px;
+      text-align: center;
+    }
+
+    .clock-card:hover {
+      box-shadow:
+        0 12px 48px rgba(0, 0, 0, 0.6),
+        0 1px 0 rgba(255, 255, 255, 0.08) inset,
+        0 0 0 0.5px rgba(255, 255, 255, 0.18);
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ===== 日期区域 ===== */
+    .date-section {
+      margin-bottom: 16px;
+    }
+
+    .day-of-week {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .date-text {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      letter-spacing: 0.2px;
+    }
+
+    /* ===== 时间显示 ===== */
+    .time-display {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .time-unit {
+      font-size: 7rem;
+      font-weight: 200;
+      letter-spacing: -4px;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      line-height: 1;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .time-separator {
+      font-size: 6rem;
+      font-weight: 200;
+      color: var(--text-primary);
+      line-height: 1;
+      transition: opacity 0.5s ease;
+      padding-bottom: 6px;
+    }
+
+    .time-separator.dim {
+      opacity: 0.25;
+    }
+
+    /* 秒数样式 */
+    .seconds-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding-top: 4px;
+    }
+
+    .time-seconds {
+      font-size: 2.5rem;
+      font-weight: 300;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      color: var(--accent);
+      line-height: 1;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .am-pm {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+      transition: all 0.2s ease;
+    }
+
+    /* ===== 秒数进度环 ===== */
+    .progress-ring-container {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-ring-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.3s linear;
+    }
+
+    /* ===== 底部控制栏 ===== */
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .control-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border: none;
+      color: var(--text-secondary);
+      padding: 12px 20px;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      transition: all 0.25s ease;
+      font-family: inherit;
+      box-shadow: 0 0 0 0.5px var(--glass-border);
+    }
+
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+    }
+
+    .control-btn:active {
+      transform: scale(0.96);
+    }
+
+    .control-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .control-btn .icon {
+      font-size: 1.1rem;
+    }
+
+    /* ===== Toast 提示 ===== */
+    .toast {
+      position: fixed;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 600px) {
+      .clock-card {
+        min-width: unset;
+        width: 90vw;
+        padding: 40px 24px 32px;
+        border-radius: 32px;
+      }
+
+      .time-unit {
+        font-size: 4rem;
+        min-width: 90px;
+        letter-spacing: -3px;
+      }
+
+      .time-separator {
+        font-size: 3.5rem;
+      }
+
+      .time-seconds {
+        font-size: 1.8rem;
+      }
+
+      .controls {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .control-btn {
+        padding: 10px 16px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .clock-card {
+        padding: 32px 16px 24px;
+        border-radius: 28px;
+      }
+
+      .time-unit {
+        font-size: 3rem;
+        min-width: 70px;
+        letter-spacing: -2px;
+      }
+
+      .time-separator {
+        font-size: 2.5rem;
+      }
+
+      .time-seconds {
+        font-size: 1.4rem;
+      }
+
+      .day-of-week { font-size: 0.9rem; }
+      .date-text { font-size: 0.8rem; }
+    }
+
+    /* ===== 双击全屏 ===== */
+    body.fullscreen .clock-card {
+      border-radius: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    body.fullscreen .controls {
+      position: fixed;
+      bottom: 40px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 动态背景 -->
+  <div class="bg-layer">
+    <div class="bg-gradient"></div>
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 时钟主体 -->
+  <div class="clock-wrapper">
+    <div class="clock-card" id="clockCard">
+      <!-- 日期 -->
+      <div class="date-section">
+        <div class="day-of-week" id="dayOfWeek">星期三</div>
+        <div class="date-text" id="dateText">6月3日 2026</div>
+      </div>
+
+      <!-- 时间 -->
+      <div class="time-display">
+        <span class="time-unit" id="hours">12</span>
+        <span class="time-separator" id="sep1">:</span>
+        <span class="time-unit" id="minutes">00</span>
+        <span class="time-separator" id="sep2">:</span>
+        <span class="time-seconds" id="seconds">00</span>
+      </div>
+
+      <!-- 秒数进度环 -->
+      <div class="progress-ring-container">
+        <svg class="progress-ring" width="60" height="60" viewBox="0 0 60 60">
+          <circle class="progress-ring-bg" cx="30" cy="30" r="26" stroke-width="2.5"/>
+          <circle class="progress-ring-fill" id="progressFill" cx="30" cy="30" r="26"
+            stroke-width="2.5" stroke-dasharray="163.36" stroke-dashoffset="0"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+      <button class="control-btn active" id="btn12h" title="12小时制">
+        <span class="icon">🕐</span> 12h
+      </button>
+      <button class="control-btn" id="btn24h" title="24小时制">
+        <span class="icon">🕛</span> 24h
+      </button>
+      <button class="control-btn" id="btnSeconds" title="显示/隐藏秒数">
+        <span class="icon">⏱</span> 秒
+      </button>
+      <button class="control-btn" id="btnFullscreen" title="全屏模式">
+        <span class="icon">⛶</span> 全屏
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Apple Desktop Clock
+     * — 极简苹果风桌面时钟，支持 12/24h、秒显、全屏
+     */
+    class AppleClock {
+      constructor() {
+        this.is24h = false;
+        this.showSeconds = true;
+        this.isFullscreen = false;
+
+        this.cacheElements();
+        this.bindEvents();
+        this.update();
+        this.updateTimeOfDay();
+
+        // 每秒刷新
+        this.interval = setInterval(() => this.update(), 1000);
+
+        // 每30秒检查时间段切换
+        setInterval(() => this.updateTimeOfDay(), 30000);
+      }
+
+      cacheElements() {
+        this.el = {
+          hours: document.getElementById('hours'),
+          minutes: document.getElementById('minutes'),
+          seconds: document.getElementById('seconds'),
+          sep1: document.getElementById('sep1'),
+          sep2: document.getElementById('sep2'),
+          dayOfWeek: document.getElementById('dayOfWeek'),
+          dateText: document.getElementById('dateText'),
+          progressFill: document.getElementById('progressFill'),
+          clockCard: document.getElementById('clockCard'),
+          toast: document.getElementById('toast'),
+          btn12h: document.getElementById('btn12h'),
+          btn24h: document.getElementById('btn24h'),
+          btnSeconds: document.getElementById('btnSeconds'),
+          btnFullscreen: document.getElementById('btnFullscreen'),
+        };
+      }
+
+      bindEvents() {
+        this.el.btn12h.addEventListener('click', () => this.setFormat(false));
+        this.el.btn24h.addEventListener('click', () => this.setFormat(true));
+        this.el.btnSeconds.addEventListener('click', () => this.toggleSeconds());
+        this.el.btnFullscreen.addEventListener('click', () => this.toggleFullscreen());
+
+        // 双击时钟卡片全屏
+        this.el.clockCard.addEventListener('dblclick', () => this.toggleFullscreen());
+
+        // ESC 退出全屏
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.isFullscreen) {
+            this.toggleFullscreen();
+          }
+          if (e.key === 'f' && e.ctrlKey) {
+            e.preventDefault();
+            this.toggleFullscreen();
+          }
+        });
+      }
+
+      update() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+
+        this.updateTime(h, m, s);
+        this.updateDate(now);
+        this.updateProgress(s);
+        this.updateColonBlink(s);
+        this.updateTimeOfDay(h);
+      }
+
+      updateTime(h, m, s) {
+        let displayHour = h;
+        if (!this.is24h) {
+          displayHour = h % 12;
+          if (displayHour === 0) displayHour = 12;
+        }
+
+        this.el.hours.textContent = String(displayHour).padStart(2, '0');
+        this.el.minutes.textContent = String(m).padStart(2, '0');
+
+        if (this.showSeconds) {
+          this.el.seconds.textContent = String(s).padStart(2, '0');
+          this.el.seconds.style.display = '';
+          this.el.sep2.style.display = '';
+        } else {
+          this.el.seconds.style.display = 'none';
+          this.el.sep2.style.display = 'none';
+        }
+      }
+
+      updateDate(now) {
+        const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        const months = ['1月', '2月', '3月', '4月', '5月', '6月',
+          '7月', '8月', '9月', '10月', '11月', '12月'];
+
+        const weekday = weekdays[now.getDay()];
+        const month = months[now.getMonth()];
+        const day = now.getDate();
+        const year = now.getFullYear();
+
+        this.el.dayOfWeek.textContent = weekday;
+        this.el.dateText.textContent = `${month}${day}日 ${year}`;
+      }
+
+      updateProgress(s) {
+        // 60秒一圈，周长 ≈ 163.36 (r=26)
+        const circumference = 2 * Math.PI * 26;
+        const offset = circumference - (s / 60) * circumference;
+        this.el.progressFill.setAttribute('stroke-dasharray', circumference);
+        this.el.progressFill.setAttribute('stroke-dashoffset', offset);
+
+        // 流畅过渡：从上一秒的offset平滑到当前
+        this.el.progressFill.style.transition =
+          s === 0 ? 'stroke-dashoffset 0s linear' : 'stroke-dashoffset 0.3s linear';
+      }
+
+      updateColonBlink(s) {
+        // 冒号闪烁：偶数秒亮，奇数秒暗（模拟iOS时钟冒号节奏）
+        if (s % 2 === 0) {
+          this.el.sep1.classList.remove('dim');
+          if (this.showSeconds) this.el.sep2.classList.remove('dim');
+        } else {
+          this.el.sep1.classList.add('dim');
+          if (this.showSeconds) this.el.sep2.classList.add('dim');
+        }
+      }
+
+      updateTimeOfDay(h) {
+        // 根据时间段调整氛围
+        const hour = h ?? new Date().getHours();
+        const body = document.body;
+        body.classList.remove('morning', 'afternoon', 'evening', 'night');
+
+        if (hour >= 6 && hour < 12) {
+          body.classList.add('morning');
+        } else if (hour >= 12 && hour < 17) {
+          body.classList.add('afternoon');
+        } else if (hour >= 17 && hour < 20) {
+          body.classList.add('evening');
+        } else {
+          body.classList.add('night');
+        }
+      }
+
+      setFormat(is24h) {
+        this.is24h = is24h;
+        this.el.btn12h.classList.toggle('active', !is24h);
+        this.el.btn24h.classList.toggle('active', is24h);
+        this.update();
+        this.showToast(is24h ? '已切换为 24 小时制' : '已切换为 12 小时制');
+      }
+
+      toggleSeconds() {
+        this.showSeconds = !this.showSeconds;
+        this.el.btnSeconds.classList.toggle('active', this.showSeconds);
+        this.update();
+        this.showToast(this.showSeconds ? '已显示秒数' : '已隐藏秒数');
+      }
+
+      toggleFullscreen() {
+        this.isFullscreen = !this.isFullscreen;
+        document.body.classList.toggle('fullscreen', this.isFullscreen);
+        this.el.btnFullscreen.classList.toggle('active', this.isFullscreen);
+
+        if (this.isFullscreen) {
+          this.el.btnFullscreen.querySelector('.icon').textContent = '⛶';
+          this.showToast('已进入全屏模式 · 按 ESC 或双击退出');
+        } else {
+          this.el.btnFullscreen.querySelector('.icon').textContent = '⛶';
+          this.showToast('已退出全屏模式');
+        }
+      }
+
+      showToast(message) {
+        const toast = this.el.toast;
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 1800);
+      }
+    }
+
+    // 启动时钟
+    const clock = new AppleClock();
+  </script>
+</body>
+</html>
